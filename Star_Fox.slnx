@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Star_Fox/Star_Fox.Client/Star_Fox.Client.csproj" />
+  <Project Path="Star_Fox/Star_Fox/Star_Fox.csproj" />
+</Solution>
