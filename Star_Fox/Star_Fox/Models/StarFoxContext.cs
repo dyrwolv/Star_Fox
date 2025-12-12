@@ -22,6 +22,7 @@ public partial class StarFoxContext : DbContext
     public virtual DbSet<Product> Products { get; set; }
 
 
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Customer>(entity =>
