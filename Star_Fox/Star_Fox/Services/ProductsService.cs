@@ -21,6 +21,7 @@ namespace Star_Fox.Services
                     .FirstOrDefault(p => p.ProductId == id);
 
 
+        // async good for webpage
         public async Task<List<Product>> GetAllAsync()
         {
             return await _context.Products
@@ -29,6 +30,7 @@ namespace Star_Fox.Services
                     .ToListAsync();
         }
 
+        // not async bad for webpage
         public IEnumerable<Product> GetAll() =>
             _context.Products
                     .AsNoTracking()
