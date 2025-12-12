@@ -3,12 +3,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Star_Fox.Services
 {
-    public class CustomersServices
+    public class CustomerService
     {
 
         private readonly StarFoxContext _context;
 
-        public CustomersServices(StarFoxContext context) => _context = context;
+        public CustomerService(StarFoxContext context) => _context = context;
 
         public Customer? GetById(int id) =>
             _context.Customers
