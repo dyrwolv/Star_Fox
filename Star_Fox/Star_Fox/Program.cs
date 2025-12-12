@@ -1,5 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Star_Fox.Client.Pages;
 using Star_Fox.Components;
+using Star_Fox.Models;
+using Star_Fox.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,6 +10,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
+
+// register additional services for our app
+
+    builder.Services.AddDbContext<StarFoxContext>(options  => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    builder.Services.AddScoped<CustomerService>();
+    builder.Services.AddScoped<OrderService>();
+    builder.Services.AddScoped<ProductService>();
 
 var app = builder.Build();
 
