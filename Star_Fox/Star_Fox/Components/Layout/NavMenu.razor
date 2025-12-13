@@ -1,10 +1,8 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿<div class="top-row ps-sm-2 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">Star Fox Store</a>
     </div>
 </div>
-
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="nav flex-column">
@@ -14,6 +12,17 @@
                 <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Star Fox Store
             </NavLink>
         </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="">
+                <span class="nav-section" aria-hidden="true"></span> Customers
+            </NavLink>
+        </div>
+
+        <div class="nav-section">StarFox Store</div>
+        <NavLink href="/starfox/customers">Customers</NavLink>
+        <NavLink href="/starfox/products">Products</NavLink>
+        <NavLink href="/starfox/orders">Orders</NavLink>
     </nav>
 </div>
 
