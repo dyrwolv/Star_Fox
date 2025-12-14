@@ -1,4 +1,7 @@
-﻿@page "/"
+﻿@page "/starfox"
+@page "/"
+@page "/starfox/{Tab}"
+@using Star_Fox.Components.Shared
 @using Star_Fox.Models
 @using Star_Fox.Services
 @using Microsoft.EntityFrameworkCore 
@@ -8,31 +11,27 @@
 @rendermode InteractiveServer
 @inherits LayoutComponentBase
 
+
+@*  Page Switching Logic *@
+
+@switch (Tab?.ToLower())
+{
+    case "orders":
+        <OrderPanel />
+        break;
+    case "products":
+        <ProductPanel />
+        break;
+    default:
+        <CustomerPanel />
+        break;
+}
+ @* end of page switching logic *@
+
 <PageTitle>Star Fox Store of Agony</PageTitle>
 
-<header> <h3>Welcome to the Star Fox Store</h3> </header>
-
-<ul>
-
-    <li>
-        <a href="/StarFox/Products"> Products </a>
-    </li>
-    
-    <li>
-        <a href="Orders">Orders</a>
-    </li>
-
-    <li>
-        <a href="Checkout">Checkout</a>
-    </li>
-
-    <li>
-        <FluentButton Appearance="Appearance.Accent">It Works!</FluentButton>
-    </li>
-</ul>
-
-
-@* start of the data pull from database*@
+@* 
+start of the data pull from database
 
 <h3>Product List</h3>
 
@@ -63,9 +62,13 @@ else
         </tbody>
     </table>
 }
-
+ *@
 
 @code {
+
+    [Parameter] public string? Tab { get; set; }
+
+    /*
     // create a variable to hold the list of products
     private List<Product>? Products;
 
@@ -75,4 +78,5 @@ else
     {
         Products = await GetProducts.GetAllAsync();
     }
+    */
 }

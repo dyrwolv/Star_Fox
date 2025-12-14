@@ -1,5 +1,121 @@
-﻿<h3>OrderPanel</h3>
+﻿@using Star_Fox.Models
+@inject OrderService OrderService
+
+@rendermode InteractiveServer
+
+<h3 style="margin-bottom:1rem;">
+    Orders <FluentBadge>CRUD</FluentBadge>
+</h3>
+
+<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;">
+
+    <!-- LEFT – list -->
+    <FluentCard style="padding:1rem;">
+        <FluentStack Orientation="Orientation.Horizontal"
+                     style="margin-bottom:1rem;gap:0.5rem;width:100%;">
+            <FluentButton Appearance="Appearance.Accent"
+                          OnClick="NewOrder">
+                + New Order
+            </FluentButton>
+
+            <FluentSearch @bind-Value="searchTerm"
+                          Placeholder="Search..."
+                          style="flex:1;" />
+        </FluentStack>
+
+        <FluentDataGrid TItem="Order"
+                        Items="@FilteredOrders"
+                        SelectionMode="SelectionMode.Single"
+                        SelectedItem="@selectedRow"
+                        SelectedItemChanged="OnRowSelected"
+                        style="width:100%;">
+
+            <PropertyColumn Property="@(o => o.OrderId)" Title="ID" Width="60px" />
+            <PropertyColumn Property="@(o => o.CustomerId)" Title="Customer" />
+            <PropertyColumn Property="@(o => o.ProductId)" Title="Product" />
+            <PropertyColumn Property="@(o => o.Quantity)" Title="Qty" />
+            <PropertyColumn Property="@(o => o.UnitPrice)" Title="Price" Format="C" />
+            <PropertyColumn Property="@(o => o.OrderDate)" Title="Date" />
+        </FluentDataGrid>
+    </FluentCard>
+
+    <!-- RIGHT – edit form -->
+    <FluentCard style="padding:1rem;">
+        <h4 style="margin-bottom:1rem;">
+            @(editing.OrderId == 0 ? "New Order" : "Order Details / Edit")
+        </h4>
+
+        <FluentStack Orientation="Orientation.Vertical" style="gap:1rem;">
+            <FluentTextField Value="@editing.OrderId.ToString()" Label="Order ID" Disabled="true" />
+            <FluentNumberField @bind-Value="editing.CustomerId" Label="Customer ID" />
+            <FluentNumberField @bind-Value="editing.ProductId" Label="Product ID" />
+            <FluentNumberField @bind-Value="editing.Quantity" Label="Quantity" />
+            <FluentNumberField @bind-Value="editing.UnitPrice" Label="Unit Price" />
+            <FluentDatePicker @bind-Value="orderDate" Label="Order Date" />
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Horizontal"
+                     style="margin-top:1.5rem;gap:0.5rem;">
+            <FluentButton Appearance="Appearance.Accent" OnClick="Save">Save</FluentButton>
+            <FluentButton Appearance="Appearance.Neutral" OnClick="Cancel">Cancel</FluentButton>
+            @if (editing.OrderId != 0)
+            {
+                <FluentButton Appearance="Appearance.Accent"
+                              style="background-color:#dc3545;"
+                              OnClick="Delete">
+                    Delete
+                </FluentButton>
+            }
+        </FluentStack>
+    </FluentCard>
+</div>
 
 @code {
+    private List<Order> orders = new();
+    private Order editing = new();
+    private Order? selectedRow;
+    private DateTime? orderDate;
+    private string searchTerm = string.Empty;
 
+    private IQueryable<Order> FilteredOrders =>
+        orders.Where(o =>
+            string.IsNullOrWhiteSpace(searchTerm) ||
+            o.CustomerId.ToString().Contains(searchTerm) ||
+            o.ProductId.ToString().Contains(searchTerm))
+        .AsQueryable();
+
+    protected override void OnInitialized() => Load();
+    private void Load() => orders = OrderService.GetAll().ToList();
+
+    private void OnRowSelected(Order? o) { if (o != null) SelectOrder(o); }
+
+    private void SelectOrder(Order o)
+    {
+        editing = new Order
+        {
+            OrderId = o.OrderId,
+            CustomerId = o.CustomerId,
+            ProductId = o.ProductId,
+            Quantity = o.Quantity,
+            UnitPrice = o.UnitPrice,
+            OrderDate = o.OrderDate
+        };
+        orderDate = o.OrderDate.ToDateTime(TimeOnly.MinValue);
+    }
+
+    private void NewOrder() { editing = new(); orderDate = DateTime.Today; }
+
+    private void Save()
+    {
+        if (orderDate.HasValue)
+            editing.OrderDate = DateOnly.FromDateTime(orderDate.Value);
+
+        if (editing.OrderId == 0) OrderService.Create(editing);
+        else OrderService.UpdateAll(editing);
+
+        Load(); editing = new(); orderDate = null;
+    }
+
+    private void Cancel() { editing = new(); orderDate = null; }
+    private void Delete() { OrderService.Delete(editing.OrderId); Load(); editing = new(); }
 }

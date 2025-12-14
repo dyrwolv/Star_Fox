@@ -10,7 +10,7 @@ namespace Star_Fox.Services
 
         public CustomerService(StarFoxContext context) => _context = context;
 
-        public Customer? GetById(int id) =>
+        public async Task<Customer?> GetByIdAsync(int id) =>
             _context.Customers
                     .AsNoTracking()
                     .FirstOrDefault(c => c.CustomerId == id);

@@ -1,5 +1,132 @@
-﻿<h3>CustomerPanel</h3>
+﻿@using Star_Fox.Models
+@inject CustomerService CustomerService
+
+@rendermode InteractiveServer
+
+<h3 style="margin-bottom:1rem;">
+    Customers <FluentBadge>CRUD</FluentBadge>
+</h3>
+
+<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;">
+
+    <!-- LEFT – list -->
+    <FluentCard style="padding:1rem;">
+
+        <FluentStack Orientation="Orientation.Horizontal"
+                     style="margin-bottom:1rem;gap:0.5rem;width:100%;">
+            <FluentButton Appearance="Appearance.Accent"
+                          OnClick="NewCustomer">
+                + New Customer
+            </FluentButton>
+
+            <FluentSearch @bind-Value="searchTerm"
+                          Placeholder="Search..."
+                          style="flex:1;" />
+        </FluentStack>
+
+        <!-- tell the grid the type explicitly -->
+        <FluentDataGrid TItem="Customer"
+                        Items="@FilteredCustomers"
+                        SelectionMode="SelectionMode.Single"
+                        SelectedItem="@selectedRow"
+                        SelectedItemChanged="OnRowSelected"
+                        style="width:100%;">
+
+            <PropertyColumn Property="@(c => c.CustomerId)" Title="ID" Width="60px" />
+            <PropertyColumn Property="@(c => c.FirstName)" Title="First Name" />
+            <PropertyColumn Property="@(c => c.LastName)" Title="Last Name" />
+            <PropertyColumn Property="@(c => c.Email)" Title="Email" />
+        </FluentDataGrid>
+
+    </FluentCard>
+
+    <!-- RIGHT – edit form -->
+    <FluentCard style="padding:1rem;">
+        <h4 style="margin-bottom:1rem;">
+            @(editing.CustomerId == 0 ? "New Customer" : "Customer Details / Edit")
+        </h4>
+
+        <FluentStack Orientation="Orientation.Vertical" style="gap:1rem;">
+            <FluentTextField Value="@editing.CustomerId.ToString()" Label="Customer ID" Disabled="true" />
+            <FluentTextField @bind-Value="editing.FirstName" Label="First Name" />
+            <FluentTextField @bind-Value="editing.LastName" Label="Last Name" />
+            <FluentTextField @bind-Value="editing.Email" Label="Email" />
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Horizontal"
+                     style="margin-top:1.5rem;gap:0.5rem;">
+
+            <FluentButton Appearance="Appearance.Accent" OnClick="Save">Save</FluentButton>
+            <FluentButton Appearance="Appearance.Neutral" OnClick="Cancel">Cancel</FluentButton>
+
+            @if (editing.CustomerId != 0)
+            {
+                <FluentButton Appearance="Appearance.Accent"
+                              style="background-color:#dc3545;"
+                              OnClick="Delete">
+                    Delete
+                </FluentButton>
+            }
+        </FluentStack>
+    </FluentCard>
+</div>
 
 @code {
+    /* ---------- data ---------- */
+    private List<Customer> customers = new();
+    private Customer editing = new();
+    private Customer? selectedRow;
+    private string searchTerm = string.Empty;
 
+    /* IQueryable<Customer> so the grid’s generic arg is obvious */
+    private IQueryable<Customer> FilteredCustomers =>
+        customers.Where(c =>
+            string.IsNullOrWhiteSpace(searchTerm) ||
+            c.FirstName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            c.LastName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            c.Email.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+        .AsQueryable();
+
+    /* ---------- life-cycle ---------- */
+    protected override void OnInitialized() => Load();
+
+    private void Load() => customers = CustomerService.GetAll().ToList();
+
+    /* ---------- UI callbacks ---------- */
+    private void OnRowSelected(Customer? c)
+    {
+        if (c is not null)
+            SelectCustomer(c);
+    }
+
+    private void SelectCustomer(Customer c) =>
+        editing = new Customer
+        {
+            CustomerId = c.CustomerId,
+            FirstName = c.FirstName,
+            LastName = c.LastName,
+            Email = c.Email
+        };
+
+    private void NewCustomer() => editing = new();
+
+    private void Save()
+    {
+        if (editing.CustomerId == 0)
+            CustomerService.Create(editing);
+        else
+            CustomerService.UpdateAll(editing);
+
+        Load();
+        editing = new();
+    }
+
+    private void Cancel() => editing = new();
+
+    private void Delete()
+    {
+        CustomerService.Delete(editing.CustomerId);
+        Load();
+        editing = new();
+    }
 }

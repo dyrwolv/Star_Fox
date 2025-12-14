@@ -1,5 +1,101 @@
-﻿<h3>ProductPanel</h3>
+﻿@using Star_Fox.Models
+@inject ProductsServices ProductService
+
+@rendermode InteractiveServer
+
+<h3 style="margin-bottom:1rem;">
+    Products <FluentBadge>CRUD</FluentBadge>
+</h3>
+
+<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;">
+
+    <!-- LEFT – list -->
+    <FluentCard style="padding:1rem;">
+        <FluentStack Orientation="Orientation.Horizontal"
+                     style="margin-bottom:1rem;gap:0.5rem;width:100%;">
+            <FluentButton Appearance="Appearance.Accent"
+                          OnClick="NewProduct">
+                + New Product
+            </FluentButton>
+
+            <FluentSearch @bind-Value="searchTerm"
+                          Placeholder="Search..."
+                          style="flex:1;" />
+        </FluentStack>
+
+        <FluentDataGrid TItem="Product"
+                        Items="@FilteredProducts"
+                        SelectionMode="SelectionMode.Single"
+                        SelectedItem="@selectedRow"
+                        SelectedItemChanged="OnRowSelected"
+                        style="width:100%;">
+
+            <PropertyColumn Property="@(p => p.ProductId)" Title="ID" Width="60px" />
+            <PropertyColumn Property="@(p => p.ProductName)" Title="Name" />
+            <PropertyColumn Property="@(p => p.UnitPrice)" Title="Price" Format="C" />
+        </FluentDataGrid>
+    </FluentCard>
+
+    <!-- RIGHT – edit form -->
+    <FluentCard style="padding:1rem;">
+        <h4 style="margin-bottom:1rem;">
+            @(editing.ProductId == 0 ? "New Product" : "Product Details / Edit")
+        </h4>
+
+        <FluentStack Orientation="Orientation.Vertical" style="gap:1rem;">
+            <FluentTextField Value="@editing.ProductId.ToString()" Label="Product ID" Disabled="true" />
+            <FluentTextField @bind-Value="editing.ProductName" Label="Product Name" />
+            <FluentNumberField @bind-Value="editing.UnitPrice" Label="Unit Price" />
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Horizontal"
+                     style="margin-top:1.5rem;gap:0.5rem;">
+            <FluentButton Appearance="Appearance.Accent" OnClick="Save">Save</FluentButton>
+            <FluentButton Appearance="Appearance.Neutral" OnClick="Cancel">Cancel</FluentButton>
+            @if (editing.ProductId != 0)
+            {
+                <FluentButton Appearance="Appearance.Accent"
+                              style="background-color:#dc3545;"
+                              OnClick="Delete">
+                    Delete
+                </FluentButton>
+            }
+        </FluentStack>
+    </FluentCard>
+</div>
 
 @code {
+    private List<Product> products = new();
+    private Product editing = new();
+    private Product? selectedRow;
+    private string searchTerm = string.Empty;
 
+    private IQueryable<Product> FilteredProducts =>
+        products.Where(p =>
+            string.IsNullOrWhiteSpace(searchTerm) ||
+            p.ProductName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+        .AsQueryable();
+
+    protected override void OnInitialized() => Load();
+    private void Load() => products = ProductService.GetAll().ToList();
+
+    private void OnRowSelected(Product? p) { if (p != null) SelectProduct(p); }
+
+    private void SelectProduct(Product p) =>
+        editing = new Product
+        {
+            ProductId = p.ProductId,
+            ProductName = p.ProductName,
+            UnitPrice = p.UnitPrice
+        };
+
+    private void NewProduct() => editing = new();
+    private void Save()
+    {
+        if (editing.ProductId == 0) ProductService.Create(editing);
+        else ProductService.UpdateAll(editing);
+        Load(); editing = new();
+    }
+    private void Cancel() => editing = new();
+    private void Delete() { ProductService.Delete(editing.ProductId); Load(); editing = new(); }
 }
