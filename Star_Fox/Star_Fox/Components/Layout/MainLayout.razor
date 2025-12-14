@@ -1,7 +1,15 @@
 ﻿@inherits LayoutComponentBase
 
 <FluentLayout>
-    <FluentHeader>
+    <FluentHeader Style="background-color: transparent;
+                     height: 90px;
+                     padding-bottom: 10px;
+                     box-shadow: none;
+
+                     /* THE SHADOW FIXES */
+                     overflow: visible;
+                     position: relative;
+                     z-index: 10;">
         <NavMenu/>
     </FluentHeader>
 

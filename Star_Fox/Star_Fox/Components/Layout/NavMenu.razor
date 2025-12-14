@@ -1,12 +1,27 @@
 ﻿
 
 
-<FluentAppBar Style="background-color: #bf5b04;
-                     width: 100%;
-                     color: white;
-                     --neutral-foreground-rest: #ffffff;
-                     justify-content: flex-start;
-                     gap: 1.5rem;"
+@* ONE STACK TO RULE THEM ALL!!
+        We wrap everything (LOGO + items) in one stack so they stick together like cling wrap 
+*@
+
+<FluentAppBar Style="
+                    background: linear-gradient(135deg, #FF7F00 0%, #d63c00 100%);
+                    background-color: #bf5b04;
+                    width: calc(100% - 32px);
+                    margin: 16px;
+                    border: 1px solid rgba(255, 255, 255, 0.15);
+                    border-radius: 12px;
+                    box-shadow: 0 10px 15px -10px rgba(255, 95, 0, 0.6),
+                                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+                    --neutral-foreground-rest: #ffffff;
+                    --control-corner-radius: 20px;
+                    justify-content: flex-start;
+                    color: white;
+                    text-shadow: 0 2px 3px rgba(0,0,0,0.3);
+                    border-top: 1px solid rgba(255, 255, 255, 0.5);
+                    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+                    gap: 1.5rem;"
               Orientation="Orientation.Horizontal">
 
 
@@ -25,7 +40,7 @@
                  alt="Star Fox Logo"
                  style="height: 40px; width: auto;"/>
 
-            <FluentLabel Typo="Typography.H3" Style="margin: 0; color: white; white-space: nowrap;">
+            <FluentLabel Typo="Typography.H3" Style="margin: 0; color: white; white-space: nowrap; ">
                 Star Fox Store
             </FluentLabel>
         </FluentStack>
@@ -54,31 +69,5 @@
 
 </FluentAppBar>
 
-@* <div class="top-row ps-sm-2 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">Star Fox Store</a>
-    </div>
-</div>
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Star Fox Store
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="">
-                <span class="nav-section" aria-hidden="true"></span> Customers
-            </NavLink>
-        </div>
-
-        <div class="nav-section">StarFox Store</div>
-        <NavLink href="/starfox/customers">Customers</NavLink>
-        <NavLink href="/starfox/products">Products</NavLink>
-        <NavLink href="/starfox/orders">Orders</NavLink>
-    </nav>
-</div> *@
 

@@ -17,12 +17,12 @@
     color: #fff;
 }*/
 
-.content {
+/*.content {
     flex: 1;
     padding: 1.5rem;
     background: #0d1117;
     color: #e6edf3;
-}
+}*/
 
 /* Keep the error UI just in case */
 #blazor-error-ui {
