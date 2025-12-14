@@ -92,6 +92,8 @@
 
     private async Task ReloadAsync() =>
         customers = await CustomerService.GetAllAsync();
+
+
     /* ---------- UI callbacks ---------- */
     private void OnRowSelected(Customer? c)
     {
@@ -120,6 +122,8 @@
         await ReloadAsync();
         editing = new();
     }
+
+
 
     private void Cancel() => editing = new();
 
