@@ -1,5 +1,6 @@
 ﻿using Star_Fox.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client;
 
 namespace Star_Fox.Services
 {
@@ -10,72 +11,107 @@ namespace Star_Fox.Services
 
         public CustomerService(StarFoxContext context) => _context = context;
 
-        public async Task<Customer?> GetByIdAsync(int id) =>
-            _context.Customers
-                    .AsNoTracking()
-                    .FirstOrDefault(c => c.CustomerId == id);
 
-        public IEnumerable<Customer> GetAll() =>
-            _context.Customers
-                    .AsNoTracking()
-                    .OrderBy(c => c.CustomerId)
-                    .ToList();
+        /* converted methods to async linq query syntax */
 
-        public void Create(Customer customer)
+        public async Task<Customer?> GetByIdAsync(int id)
+            {
+
+            var customerQuery =
+                from c in _context.Customers.AsNoTracking()
+                where c.CustomerId == id
+                select c;
+            return await customerQuery.FirstOrDefaultAsync();
+        }
+
+        public async Task<List<Customer>> GetAllAsync()
+        {
+            var customerQuery =
+                from c in _context.Customers.AsNoTracking()
+                orderby c.CustomerId
+                select c;
+            return await customerQuery.ToListAsync();
+        }
+
+        public async Task CreateAsync(Customer customer)
         {
             _context.Customers.Add(customer);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
 
-        public void UpdateAll(Customer customer)
+       
+        public async Task UpdateAsync(Customer customer)
         {
-            var existing = _context.Customers.Find(customer.CustomerId);
-            if (existing == null)
+            var target =
+                await (from c in _context.Customers
+                       where c.CustomerId == customer.CustomerId
+                       select c).FirstOrDefaultAsync();
+
+            if (target is null)
                 throw new InvalidOperationException("Customer not found");
 
-            existing.FirstName = customer.FirstName;
-            existing.LastName = customer.LastName;
-            existing.Email = customer.Email;
+            target.FirstName = customer.FirstName;
+            target.LastName = customer.LastName;
+            target.Email = customer.Email;
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
 
-        public void UpdateFirstName(Customer customer)
+
+        public async Task DeleteAsync(int id)
         {
-            var existing = _context.Customers.Find(customer.CustomerId);
-            if (existing == null)
+            var target =
+                await (from c in _context.Customers
+                       where c.CustomerId == id
+                       select c).FirstOrDefaultAsync();
+
+            if (target is null) return;
+
+            _context.Customers.Remove(target);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task UpdateFirstNameAsync(int customerId, string newFirstName)
+        {
+            var target =
+                await (from c in _context.Customers
+                       where c.CustomerId == customerId
+                       select c).FirstOrDefaultAsync();
+
+            if (target is null)
                 throw new InvalidOperationException("Customer not found");
 
-            existing.FirstName = customer.FirstName;
-            _context.SaveChanges();
+            target.FirstName = newFirstName;
+            await _context.SaveChangesAsync();
         }
 
-        public void UpdateLastName(Customer customer)
+        public async Task UpdateLastNameAsync(int customerId, string newLastName)
         {
-            var existing = _context.Customers.Find(customer.CustomerId);
-            if (existing == null)
+            var target =
+                await (from c in _context.Customers
+                       where c.CustomerId == customerId
+                       select c).FirstOrDefaultAsync();
+
+            if (target is null)
                 throw new InvalidOperationException("Customer not found");
 
-            existing.LastName = customer.LastName;
-            _context.SaveChanges();
+            target.LastName = newLastName;
+            await _context.SaveChangesAsync();
         }
-        public void UpdateEmail(Customer customer)
+        public async Task UpdateEmailAsync(int customerId, string newEmail)
         {
-            var existing = _context.Customers.Find(customer.CustomerId);
-            if (existing == null)
+            var target =
+                await (from c in _context.Customers
+                       where c.CustomerId == customerId
+                       select c).FirstOrDefaultAsync();
+
+            if (target is null)
                 throw new InvalidOperationException("Customer not found");
 
-            existing.Email = customer.Email;
-            _context.SaveChanges();
+            target.Email = newEmail;
+            await _context.SaveChangesAsync();
         }
 
-        public void Delete(int id)
-        {
-            var existing = _context.Customers.Find(id);
-            if (existing == null) return;
 
-            _context.Customers.Remove(existing);
-            _context.SaveChanges();
-        }
     }
 }

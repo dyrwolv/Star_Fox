@@ -14,10 +14,10 @@
 
         <FluentStack Orientation="Orientation.Horizontal"
                      style="margin-bottom:1rem;gap:0.5rem;width:100%;">
-            <FluentButton Appearance="Appearance.Accent"
+@*             <FluentButton Appearance="Appearance.Accent"
                           OnClick="NewCustomer">
                 + New Customer
-            </FluentButton>
+            </FluentButton> *@
 
             <FluentSearch @bind-Value="searchTerm"
                           Placeholder="Search..."
@@ -56,14 +56,14 @@
         <FluentStack Orientation="Orientation.Horizontal"
                      style="margin-top:1.5rem;gap:0.5rem;">
 
-            <FluentButton Appearance="Appearance.Accent" OnClick="Save">Save</FluentButton>
+            <FluentButton Appearance="Appearance.Accent" OnClick="SaveAsync">Save</FluentButton>
             <FluentButton Appearance="Appearance.Neutral" OnClick="Cancel">Cancel</FluentButton>
 
             @if (editing.CustomerId != 0)
             {
                 <FluentButton Appearance="Appearance.Accent"
                               style="background-color:#dc3545;"
-                              OnClick="Delete">
+                              OnClick="DeleteAsync">
                     Delete
                 </FluentButton>
             }
@@ -87,11 +87,11 @@
             c.Email.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
         .AsQueryable();
 
-    /* ---------- life-cycle ---------- */
-    protected override void OnInitialized() => Load();
+    protected override async Task OnInitializedAsync() =>
+        customers = await CustomerService.GetAllAsync();
 
-    private void Load() => customers = CustomerService.GetAll().ToList();
-
+    private async Task ReloadAsync() =>
+        customers = await CustomerService.GetAllAsync();
     /* ---------- UI callbacks ---------- */
     private void OnRowSelected(Customer? c)
     {
@@ -110,23 +110,23 @@
 
     private void NewCustomer() => editing = new();
 
-    private void Save()
+    private async Task SaveAsync()
     {
         if (editing.CustomerId == 0)
-            CustomerService.Create(editing);
+            await CustomerService.CreateAsync(editing);
         else
-            CustomerService.UpdateAll(editing);
+            await CustomerService.UpdateAsync(editing);
 
-        Load();
+        await ReloadAsync();
         editing = new();
     }
 
     private void Cancel() => editing = new();
 
-    private void Delete()
+    private async Task DeleteAsync()
     {
-        CustomerService.Delete(editing.CustomerId);
-        Load();
+        await CustomerService.DeleteAsync(editing.CustomerId);
+        await ReloadAsync();
         editing = new();
     }
 }
