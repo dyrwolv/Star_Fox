@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.FluentUI.AspNetCore.Components;
 using Star_Fox.Components;
 using Star_Fox.Models;
 using Star_Fox.Services;
@@ -16,6 +17,10 @@ builder.Services.AddRazorComponents()
     builder.Services.AddScoped<CustomerService>();
     builder.Services.AddScoped<OrderService>();
     builder.Services.AddScoped<ProductsServices>();
+
+// Fluent UI Stuff
+builder.Services.AddFluentUIComponents();
+
 
 var app = builder.Build();
 
