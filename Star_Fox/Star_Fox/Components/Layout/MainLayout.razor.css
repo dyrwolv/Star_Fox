@@ -3,7 +3,7 @@
     min-height: 100vh;
 }
 
-.sidebar {
+/*.sidebar {
     background: linear-gradient(75deg, #0f1020 0%, #1b2845 30%, #3a2a6a 55%, #8c3b5a 75%, #ff6a00 100%);
 }
 
@@ -15,7 +15,8 @@
 .sidebar ::deep .nav-link.active {
     background: rgba(255, 140, 0, 0.15);
     color: #fff;
-}
+}*/
+
 .content {
     flex: 1;
     padding: 1.5rem;

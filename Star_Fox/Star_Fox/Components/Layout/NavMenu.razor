@@ -1,27 +1,56 @@
 ﻿
 
 
-<FluentAppBar Style="background-color: transparent;" Orientation="Orientation.Horizontal" >
-    <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="margin-right: 1rem;">
-        <FluentIcon Value="@(new Icons.Regular.Size20.AnimalPawPrint())" />
-        <FluentLabel Typo="Typography.H3" Style="margin: 0;">Star Fox Store</FluentLabel>
+<FluentAppBar Style="background-color: #bf5b04;
+                     width: 100%;
+                     color: white;
+                     --neutral-foreground-rest: #ffffff;
+                     justify-content: flex-start;
+                     gap: 1.5rem;"
+              Orientation="Orientation.Horizontal">
+
+
+    <FluentStack Orientation="Orientation.Horizontal"
+                 VerticalAlignment="VerticalAlignment.Center"
+                 Style="margin-right: 1rem;">
+
+
+       
+        @* --- PART 1: LOGO and store name (Nested Stack for tight spacing) --- *@
+        <FluentStack Orientation="Orientation.Horizontal"
+                     VerticalAlignment="VerticalAlignment.Center"
+                     Style="width: auto; gap: 0.5rem;">
+            @* use our stores icon *@
+            <img src="images/starfox-logo.png"
+                 alt="Star Fox Logo"
+                 style="height: 40px; width: auto;"/>
+
+            <FluentLabel Typo="Typography.H3" Style="margin: 0; color: white; white-space: nowrap;">
+                Star Fox Store
+            </FluentLabel>
+        </FluentStack>
+
+
+        @* --- PART 2: NAV ITEMS (Direct children of the main stack) --- *@
+        <FluentAppBarItem Href="starfox/customers"
+                          Match="NavLinkMatch.All"
+                          IconRest="@(new Icons.Regular.Size20.People())"
+                          IconActive="@(new Icons.Filled.Size20.People())"
+                          Text="Customers" />
+
+        <FluentAppBarItem Href="starfox/orders"
+                          IconRest="@(new Icons.Regular.Size20.Cart())"
+                          IconActive="@(new Icons.Filled.Size20.Cart())"
+                          Text="Orders" />
+
+        <FluentAppBarItem Href="starfox/products"
+                          IconRest="@(new Icons.Regular.Size20.Box())"
+                          IconActive="@(new Icons.Filled.Size20.Box())"
+                          Text="Products" />
     </FluentStack>
 
-    <FluentAppBarItem Href="starfox/customers"
-                      Match="NavLinkMatch.All"
-                      IconRest="@(new Icons.Regular.Size20.People())"
-                      IconActive="@(new Icons.Filled.Size20.People())"
-                      Text="Customers" />
 
-    <FluentAppBarItem Href="starfox/orders"
-                      IconRest="@(new Icons.Regular.Size20.Cart())"
-                      IconActive="@(new Icons.Filled.Size20.Cart())"
-                      Text="Orders" />
-
-    <FluentAppBarItem Href="starfox/products"
-                      IconRest="@(new Icons.Regular.Size20.Box())"
-                      IconActive="@(new Icons.Filled.Size20.Box())"
-                      Text="Products" />
+    
 
 </FluentAppBar>
 
