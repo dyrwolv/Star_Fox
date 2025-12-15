@@ -1,0 +1,54 @@
+﻿
+
+
+<FluentDialog Hidden="@Hidden"
+              HiddenChanged="@HiddenChanged"
+              Modal="true"
+              TrapFocus="true"
+              aria-label="@Title">
+
+    <div style="padding: 1.5rem; min-width: 450px;">
+
+        <h3 style="margin-top: 0;">@Title</h3>
+
+        <div style="margin-top: 1.5rem;">
+            @ChildContent
+        </div>
+
+
+        <FluentStack Orientation="Orientation.Horizontal"
+                     HorizontalAlignment="HorizontalAlignment.End"
+                     Style="margin-top: 2rem;">
+
+
+            <FluentButton Appearance="Appearance.Accent" OnClick="OnSave">
+                Save Changes
+            </FluentButton>
+
+            <FluentButton Appearance="Appearance.Neutral" OnClick="OnCancel">
+                Cancel
+            </FluentButton>
+        </FluentStack>
+    </div>
+
+</FluentDialog>
+
+
+@code {
+
+    // control visability
+
+    [Parameter] public bool Hidden { get; set; }
+    [Parameter] public EventCallback<bool> HiddenChanged { get; set; }
+
+    // The TITLE. idk is it like a product or a customer etc
+    [Parameter] public string Title { get; set; } = "Edit Item";
+
+    // DA input stuffs
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    //Button actions weee.
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+}

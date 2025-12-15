@@ -1,0 +1,49 @@
+﻿
+
+
+@* The control bar with search, and added buttons for creating items *@
+
+
+
+<FluentStack Orientation="Orientation.Horizontal"
+             VerticalAlignment="VerticalAlignment.Center"
+             HorizontalAlignment="HorizontalAlignment.Start"
+             style="margin-bottom: 1rem; gap:0.5rem; width:100%;">
+
+
+             @* Our search bar *@
+    <FluentSearch Value="@SearchTerm"
+                  Placeholder="Search..."
+                  ValueChanged="@OnSearchChanged"
+                  ValueExpression="@(() => SearchTerm)"
+                  Immediate="true"
+                  style="flex:1; min-width: 200px;" />
+
+                  @* A button for adding in new entries *@
+    <FluentButton IconStart="@(new Icons.Regular.Size20.Add())"
+                  Appearance="Appearance.Accent"
+                  OnClick="@OnNewItem"/>
+</FluentStack>
+
+
+
+@code {
+
+    // Data IN
+    [Parameter]
+    public string SearchTerm { get; set; } = string.Empty;
+
+    // DATA go out the door
+    [Parameter]
+    public EventCallback<string> SearchTermChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnNewItem { get; set; }
+
+    // Helper to bubble up the search text changes immediately
+    private async Task OnSearchChanged(string newValue)
+    {
+        SearchTerm = newValue;
+        await SearchTermChanged.InvokeAsync(newValue);
+    }
+}
