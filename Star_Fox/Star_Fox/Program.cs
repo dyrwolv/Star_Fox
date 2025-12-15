@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Star_Fox.Components;
@@ -20,6 +21,9 @@ builder.Services.AddRazorComponents()
 
 // Fluent UI Stuff
 builder.Services.AddFluentUIComponents();
+
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo("/var/data-protection-keys"));
 
 
 var app = builder.Build();
