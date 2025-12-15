@@ -3,7 +3,7 @@
 
 @rendermode InteractiveServer
 
-<h2 style="margin-bottom:1rem; padding-left: 30px;">
+<h2>
     Customers <FluentBadge>CRUD</FluentBadge>
 </h2>
 
@@ -48,13 +48,14 @@
                                  HorizontalAlignment="HorizontalAlignment.Center">
 
                     @* Edit button *@
-                    <FluentButton IconStart="@(new Icons.Regular.Size20.EditLineHorizontal3())" Appearance="Appearance.Neutral" />
+                    <FluentButton IconStart="@(new Icons.Regular.Size20.EditLineHorizontal3())" Appearance="Appearance.Neutral" OnClick="@(() => SelectCustomer(context))" />
 
                     @* delete button *@
 
                     <FluentButton IconStart="@(new Icons.Regular.Size20.Delete())"
                                   Appearance="Appearance.Neutral"
-                                  Color="Color.Error" />
+                                  Color="Color.Error"
+                                  OnClick="@(() => DeleteAsync(context))"/>
       
                     </FluentStack>
 
@@ -98,7 +99,7 @@
               Title="@(editing.CustomerId == 0 ? "Add New Customer" : "Edit Customer")"
               OnSave="SaveAsync"
               OnCancel="CloseDialog">
-    <FluentStack Orientation="Orientation.Vertical" style="gap: 1rem;">
+    <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Left" style="padding: 0.5rem;">
 
         @if (editing.CustomerId != 0)
         {
@@ -146,7 +147,8 @@
             SelectCustomer(c);
     }
 
-    private void SelectCustomer(Customer c) =>
+    private void SelectCustomer(Customer c)
+    {
         editing = new Customer
         {
             CustomerId = c.CustomerId,
@@ -154,6 +156,8 @@
             LastName = c.LastName,
             Email = c.Email
         };
+        dialogHidden = false;
+    }
 
     private void NewCustomer()
     {
@@ -169,15 +173,22 @@
             await CustomerService.UpdateAsync(editing);
 
         await ReloadAsync();
+
         editing = new();
+        dialogHidden = true; // hide the box
     }
 
-    private void Cancel() => editing = new();
-
-    private async Task DeleteAsync()
+    private void CloseDialog()
     {
-        await CustomerService.DeleteAsync(editing.CustomerId);
+        dialogHidden = true;
+    }
+
+    private async Task DeleteAsync(Customer c)
+    {
+        await CustomerService.DeleteAsync(c.CustomerId);
         await ReloadAsync();
         editing = new();
     }
+
+
 }

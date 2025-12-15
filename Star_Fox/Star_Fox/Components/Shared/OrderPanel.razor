@@ -1,22 +1,21 @@
-﻿@using Star_Fox.Models
+﻿@page "/starfox/orders"
+@using Star_Fox.Models
 @inject OrderService OrderService
+@inject CustomerService CustomerService
+
 
 @rendermode InteractiveServer
 
-<h3 style="margin-bottom:1rem;">
+<h2 style="margin-bottom:1rem;">
     Orders <FluentBadge>CRUD</FluentBadge>
-</h3>
+</h2>
 
-<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;">
+<div style="padding: 0.5rem;">
 
-    <!-- LEFT – list -->
+@*     <!-- LEFT – list -->
     <FluentCard style="padding:1rem;">
         <FluentStack Orientation="Orientation.Horizontal"
                      style="margin-bottom:1rem;gap:0.5rem;width:100%;">
-@*             <FluentButton Appearance="Appearance.Accent"
-                          OnClick="NewOrder">
-                + New Order
-            </FluentButton> *@
 
             <FluentSearch @bind-Value="searchTerm"
                           Placeholder="Search..."
@@ -37,9 +36,55 @@
             <PropertyColumn Property="@(o => o.UnitPrice)" Title="Price" Format="C" />
             <PropertyColumn Property="@(o => o.OrderDate)" Title="Date" />
         </FluentDataGrid>
-    </FluentCard>
+    </FluentCard> *@
 
-    <!-- RIGHT – edit form -->
+
+
+    <FluentStack Orientation="Orientation.Vertical">
+
+        <ControlBar @bind-SearchTerm="searchTerm"
+                    OnNewItem="NewOrder" />
+
+        <!-- tell the grid the type explicitly -->
+        <FluentDataGrid Items="@FilteredOrders"
+                        TGridItem="Order"
+                        style="width:100%; "
+                        ShowHover="true">
+
+            <PropertyColumn Property="@(o => o.OrderId)" Title="ID" Width="60px" />
+            <PropertyColumn Property="@(o => o.CustomerId)" Title="Customer" />
+            <PropertyColumn Property="@(o => o.ProductId)" Title="Product" />
+            <PropertyColumn Property="@(o => o.Quantity)" Title="Qty" />
+            <PropertyColumn Property="@(o => o.UnitPrice)" Title="Price" Format="C" />
+            <PropertyColumn Property="@(o => o.OrderDate)" Title="Date" />
+
+            @* lets try using TemplateColumn to add some stuff inline to make edits or delete *@
+
+            <TemplateColumn Title="Actions" Align="Align.Center" Style="min-width: 100px;">
+
+                <FluentStack Orientation="Orientation.Horizontal"
+                             HorizontalAlignment="HorizontalAlignment.Center">
+
+                    @* Edit button *@
+                    <FluentButton IconStart="@(new Icons.Regular.Size20.EditLineHorizontal3())" Appearance="Appearance.Neutral" OnClick="@(() => SelectOrder(context))" />
+
+                    @* delete button *@
+
+                    <FluentButton IconStart="@(new Icons.Regular.Size20.Delete())"
+                                  Appearance="Appearance.Neutral"
+                                  Color="Color.Error"
+                                  />
+
+                </FluentStack>
+
+            </TemplateColumn>
+        </FluentDataGrid>
+
+    </FluentStack>
+
+
+
+    @* <!-- RIGHT – edit form -->
     <FluentCard style="padding:1rem;">
         <h4 style="margin-bottom:1rem;">
             @(editing.OrderId == 0 ? "New Order" : "Order Details / Edit")
@@ -67,7 +112,7 @@
                 </FluentButton>
             }
         </FluentStack>
-    </FluentCard>
+    </FluentCard> *@
 </div>
 
 @code {

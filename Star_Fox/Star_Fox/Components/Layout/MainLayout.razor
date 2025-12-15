@@ -1,20 +1,23 @@
 ﻿@inherits LayoutComponentBase
 
 <FluentLayout>
-    <FluentHeader Style="background-color: transparent;
+    <FluentHeader class="app-header" Style="background-color: transparent;
                      height: 90px;
                      padding-bottom: 10px;
                      box-shadow: none;
 
-                     /* THE SHADOW FIXES */
+                     
                      overflow: visible;
                      position: relative;
-                     z-index: 10;">
+                     z-index: 10;
+                     padding: 16px 16px 6px;">
         <NavMenu/>
     </FluentHeader>
 
-    <FluentBodyContent>
-        @Body
+    <FluentBodyContent class="app-body" >
+        <div style="padding: 0 48px 48px;">
+            @Body
+        </div>
     </FluentBodyContent>
 
 </FluentLayout>

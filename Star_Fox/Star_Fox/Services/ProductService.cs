@@ -15,73 +15,57 @@ namespace Star_Fox.Services
 
         public ProductsServices(StarFoxContext context) => _context = context;
 
-        public Product? GetById(int id) =>
-            _context.Products
-                    .AsNoTracking()
-                    .FirstOrDefault(p => p.ProductId == id);
+        public async Task<Product?> GetByIdAsync(int id)
+        {
+            var query =
+                from p in _context.Products.AsNoTracking()
+                where p.ProductId == id
+                select p;
+            return await query.FirstOrDefaultAsync();
+        }
 
-
-        // async good for webpage
         public async Task<List<Product>> GetAllAsync()
         {
-            return await _context.Products
-                    .AsNoTracking()
-                    .OrderBy(p => p.ProductId)
-                    .ToListAsync();
+            var query =
+                from p in _context.Products.AsNoTracking()
+                orderby p.ProductId
+                select p;
+            return await query.ToListAsync();
         }
 
-        // not async bad for webpage
-        public IEnumerable<Product> GetAll() =>
-            _context.Products
-                    .AsNoTracking()
-                    .OrderBy(p => p.ProductId)
-                    .ToList();
-
-        public void Create(Product product)
+        public async Task CreateAsync(Product product)
         {
             _context.Products.Add(product);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
 
-        public void UpdateAll(Product product)
+        public async Task UpdateAsync(Product product)
         {
-            var existing = _context.Products.Find(product.ProductId);
-            if (existing == null)
+            var target =
+                await (from p in _context.Products
+                       where p.ProductId == product.ProductId
+                       select p).FirstOrDefaultAsync();
+
+            if (target is null)
                 throw new InvalidOperationException("Product not found");
 
-            existing.ProductName = product.ProductName;
-            existing.UnitPrice = product.UnitPrice;
+            target.ProductName = product.ProductName;
+            target.UnitPrice = product.UnitPrice;
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
 
-        public void UpdatePrice(Product product)
+        public async Task DeleteAsync(int id)
         {
-            var existing = _context.Products.Find(product.ProductId);
-            if (existing == null)
-                throw new InvalidOperationException("Product not found");
+            var target =
+                await (from p in _context.Products
+                       where p.ProductId == id
+                       select p).FirstOrDefaultAsync();
 
-            existing.UnitPrice = product.UnitPrice;
-            _context.SaveChanges();
-        }
+            if (target is null) return;
 
-        public void UpdateName(Product product)
-        {
-            var existing = _context.Products.Find(product.ProductId);
-            if (existing == null)
-                throw new InvalidOperationException("Product not found");
-
-            existing.ProductName = product.ProductName;
-            _context.SaveChanges();
-        }
-
-        public void Delete(int id)
-        {
-            var existing = _context.Products.Find(id);
-            if (existing == null) return;
-
-            _context.Products.Remove(existing);
-            _context.SaveChanges();
+            _context.Products.Remove(target);
+            await _context.SaveChangesAsync();
         }
     }
 }

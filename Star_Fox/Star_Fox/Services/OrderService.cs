@@ -9,76 +9,57 @@ namespace Star_Fox.Services
 
         public OrderService(StarFoxContext context) => _context = context;
 
-        public Order? GetById(int id) =>
-            _context.Orders
-                    .AsNoTracking()
-                    .FirstOrDefault(o => o.OrderId == id);
-
-        public IEnumerable<Order> GetAll() =>
-            _context.Orders
-                    .AsNoTracking()
-                    .OrderBy(o => o.OrderId)
-                    .ToList();
-
-        public void Create(Order order)
+        public async Task<Order?> GetByIdAsync(int id)
+        {
+            var query =
+                from o in _context.Orders.AsNoTracking()
+                where o.OrderId == id
+                select o;
+            return await query.FirstOrDefaultAsync();
+        }
+        public async Task<List<Order>> GetAllAsync()
+        {
+            var query =
+                from o in _context.Orders.AsNoTracking()
+                orderby o.OrderId
+                select o;
+            return await query.ToListAsync();
+        }
+        public async Task CreateAsync(Order order)
         {
             _context.Orders.Add(order);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
-
-        public void UpdateAll(Order order)
+        public async Task UpdateAsync(Order order)
         {
-            var existing = _context.Orders.Find(order.OrderId);
-            if (existing == null)
+            var target =
+                await (from o in _context.Orders
+                       where o.OrderId == order.OrderId
+                       select o).FirstOrDefaultAsync();
+
+            if (target is null)
                 throw new InvalidOperationException("Order not found");
 
-            existing.Quantity = order.Quantity;
-            existing.UnitPrice = order.UnitPrice;
-            existing.OrderDate = order.OrderDate;
+            target.CustomerId = order.CustomerId;
+            target.ProductId = order.ProductId;
+            target.Quantity = order.Quantity;
+            target.UnitPrice = order.UnitPrice;
+            target.OrderDate = order.OrderDate;
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
 
-        public void UpdateQuantity(Order order)
+        public async Task DeleteAsync(int id)
         {
-            var existing = _context.Orders.Find(order.OrderId);
-            if (existing == null)
-                throw new InvalidOperationException("Order not found");
+            var target =
+                await (from o in _context.Orders
+                       where o.OrderId == id
+                       select o).FirstOrDefaultAsync();
 
-            existing.Quantity = order.Quantity;
+            if (target is null) return;
 
-            _context.SaveChanges();
-        }
-
-        public void UpdatePrice(Order order)
-        {
-            var existing = _context.Orders.Find(order.OrderId);
-            if (existing == null)
-                throw new InvalidOperationException("Order not found");
-
-            existing.UnitPrice = order.UnitPrice;
-
-            _context.SaveChanges();
-        }
-
-        public void UpdateDate(Order order)
-        {
-            var existing = _context.Orders.Find(order.OrderId);
-            if (existing == null)
-                throw new InvalidOperationException("Order not found");
-
-            existing.OrderDate = order.OrderDate;
-
-            _context.SaveChanges();
-        }
-
-        public void Delete(int id)
-        {
-            var existing = _context.Orders.Find(id);
-            if (existing == null) return;
-
-            _context.Orders.Remove(existing);
-            _context.SaveChanges();
+            _context.Orders.Remove(target);
+            await _context.SaveChangesAsync();
         }
     }
 }
