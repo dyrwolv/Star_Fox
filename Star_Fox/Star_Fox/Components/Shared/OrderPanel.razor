@@ -2,7 +2,7 @@
 @using Star_Fox.Models
 @inject OrderService OrderService
 @inject CustomerService CustomerService
-
+@inject ProductsServices ProductService
 
 @rendermode InteractiveServer
 
@@ -52,8 +52,13 @@
                         ShowHover="true">
 
             <PropertyColumn Property="@(o => o.OrderId)" Title="ID" Width="60px" />
-            <PropertyColumn Property="@(o => o.CustomerId)" Title="Customer" />
-            <PropertyColumn Property="@(o => o.ProductId)" Title="Product" />
+            <TemplateColumn Title="Customer">
+                @customers.FirstOrDefault(c => c.CustomerId == context.CustomerId)?.FirstName
+            </TemplateColumn>
+
+            <TemplateColumn Title="Product">
+                @products.FirstOrDefault(p => p.ProductId == context.ProductId)?.ProductName
+            </TemplateColumn>
             <PropertyColumn Property="@(o => o.Quantity)" Title="Qty" />
             <PropertyColumn Property="@(o => o.UnitPrice)" Title="Price" Format="C" />
             <PropertyColumn Property="@(o => o.OrderDate)" Title="Date" />
@@ -115,24 +120,81 @@
     </FluentCard> *@
 </div>
 
+<EditorDialog @bind-Hidden="dialogHidden"
+              Title="@(editing.OrderId == 0 ? "Add New Order" : "Edit Order")"
+              OnSave="SaveAsync"
+              OnCancel="CloseDialog">
+    <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Left" style="padding: 0.5rem;">
+
+        @if (editing.OrderId != 0)
+        {
+            <FluentTextField Value="@editing.OrderId.ToString()" Label="ID" ReadOnly="true" />
+        }
+
+        <FluentSelect Items="@customers"
+                      OptionValue="@(c => c.CustomerId.ToString())"
+                      OptionText="@(c => $"{c.LastName}, {c.FirstName}")"
+                      Label="Customer"
+                      Width="100%"
+                      @bind-Value="@selectedCustomerId" />
+
+        <FluentSelect Items="@products"
+                      OptionValue="@(p => p.ProductId.ToString())"
+                      OptionText="@(p => p.ProductName)"
+                      Label="Product"
+                      Width="100%"
+                      @bind-Value="@selectedProductId" />
+
+        <FluentDatePicker @bind-Value="editingDate" Label="Order Date" />
+        <FluentNumberField @bind-Value="editing.Quantity" Label="Quantity" />
+        <FluentNumberField @bind-Value="editing.UnitPrice" Label="Unit Price" />
+
+    </FluentStack>
+</EditorDialog>
+
 @code {
+    // --- DATA ---
     private List<Order> orders = new();
+    private List<Customer> customers = new();
+    private List<Product> products = new();
+
+    // --- STATE ---
     private Order editing = new();
-    private Order? selectedRow;
-    private DateTime? orderDate;
     private string searchTerm = string.Empty;
+    private bool dialogHidden = true;
 
+    // UI Helpers (Strings for Dropdowns, DateTime? for Picker)
+    private string selectedCustomerId = "";
+    private string selectedProductId = "";
+    private DateTime? editingDate;
+
+    // --- FILTER ---
     private IQueryable<Order> FilteredOrders =>
-        orders.Where(o =>
-            string.IsNullOrWhiteSpace(searchTerm) ||
-            o.CustomerId.ToString().Contains(searchTerm) ||
-            o.ProductId.ToString().Contains(searchTerm))
-        .AsQueryable();
+        orders.Where(o => string.IsNullOrWhiteSpace(searchTerm) ||
+                          o.OrderId.ToString().Contains(searchTerm))
+              .AsQueryable();
 
-    protected override void OnInitialized() => Load();
-    private void Load() => orders = OrderService.GetAll().ToList();
+    // --- LOAD ---
+    protected override async Task OnInitializedAsync()
+    {
+        // Load everything needed for the form
+        orders = await OrderService.GetAllAsync();
+        customers = await CustomerService.GetAllAsync();
+        products = await ProductService.GetAllAsync();
+    }
+    private async Task ReloadAsync() => orders = await OrderService.GetAllAsync();
 
-    private void OnRowSelected(Order? o) { if (o != null) SelectOrder(o); }
+    // --- ACTIONS ---
+
+    private void NewOrder()
+    {
+        editing = new Order();
+        editingDate = DateTime.Today;
+        selectedCustomerId = "";
+        selectedProductId = "";
+
+        dialogHidden = false;
+    }
 
     private void SelectOrder(Order o)
     {
@@ -145,22 +207,37 @@
             UnitPrice = o.UnitPrice,
             OrderDate = o.OrderDate
         };
-        orderDate = o.OrderDate.ToDateTime(TimeOnly.MinValue);
+
+        // UI SYNC
+        editingDate = o.OrderDate.ToDateTime(TimeOnly.MinValue);
+        selectedCustomerId = o.CustomerId.ToString();
+        selectedProductId = o.ProductId.ToString();
+
+        dialogHidden = false;
     }
 
-    private void NewOrder() { editing = new(); orderDate = DateTime.Today; }
-
-    private void Save()
+    private async Task SaveAsync()
     {
-        if (orderDate.HasValue)
-            editing.OrderDate = DateOnly.FromDateTime(orderDate.Value);
+        // 1. UI -> Model Mapping
+        if (int.TryParse(selectedCustomerId, out int cId)) editing.CustomerId = cId;
+        if (int.TryParse(selectedProductId, out int pId)) editing.ProductId = pId;
+        if (editingDate.HasValue) editing.OrderDate = DateOnly.FromDateTime(editingDate.Value);
 
-        if (editing.OrderId == 0) OrderService.Create(editing);
-        else OrderService.UpdateAll(editing);
+        // 2. Save
+        if (editing.OrderId == 0)
+            await OrderService.CreateAsync(editing);
+        else
+            await OrderService.UpdateAsync(editing);
 
-        Load(); editing = new(); orderDate = null;
+        await ReloadAsync();
+        dialogHidden = true;
     }
 
-    private void Cancel() { editing = new(); orderDate = null; }
-    private void Delete() { OrderService.Delete(editing.OrderId); Load(); editing = new(); }
+    private async Task DeleteAsync(Order o)
+    {
+        await OrderService.DeleteAsync(o.OrderId);
+        await ReloadAsync();
+    }
+
+    private void CloseDialog() => dialogHidden = true;
 }

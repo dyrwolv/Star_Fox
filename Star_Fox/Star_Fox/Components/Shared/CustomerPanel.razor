@@ -124,13 +124,12 @@
     private bool dialogHidden = true;
 
 
-    /* IQueryable<Customer> so the grid’s generic arg is obvious */
     private IQueryable<Customer> FilteredCustomers =>
         customers.Where(c =>
             string.IsNullOrWhiteSpace(searchTerm) ||
             (c.FirstName != null && c.FirstName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)) ||
-            (c.FirstName != null && c.LastName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)) ||
-            (c.FirstName != null && c.Email.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)))
+            (c.LastName != null && c.LastName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)) ||
+            (c.Email != null && c.Email.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)))
         .AsQueryable();
 
     protected override async Task OnInitializedAsync() =>
